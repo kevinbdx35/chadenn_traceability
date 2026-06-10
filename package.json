@@ -1,0 +1,43 @@
+{
+  "name": "chadenn",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "test:coverage": "hardhat coverage",
+    "deploy:solo": "hardhat run scripts/deploy-solo.ts --network vechain_solo",
+    "deploy:testnet": "hardhat run scripts/deploy-testnet.ts --network vechain_testnet",
+    "demo": "hardhat run scripts/demo.ts --network vechain_solo",
+    "node:solo": "docker compose up -d"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-chai-matchers": "^2.0.8",
+    "@nomicfoundation/hardhat-ethers": "^3.0.8",
+    "@nomicfoundation/hardhat-network-helpers": "^1.0.12",
+    "@typechain/ethers-v6": "^0.5.1",
+    "@typechain/hardhat": "^9.1.0",
+    "@types/chai": "^4.3.20",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.0.0",
+    "@vechain/sdk-hardhat-plugin": "^1.0.0",
+    "chai": "^4.5.0",
+    "ethers": "^6.13.5",
+    "hardhat": "^2.22.17",
+    "hardhat-gas-reporter": "^1.0.10",
+    "solidity-coverage": "^0.8.14",
+    "ts-node": "^10.9.2",
+    "typechain": "^8.3.2",
+    "typescript": "^5.7.3"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.2.0",
+    "@types/dotenv": "^6.1.1",
+    "@vechain/sdk-core": "^1.0.0",
+    "@vechain/sdk-network": "^1.0.0",
+    "dotenv": "^17.4.2"
+  }
+}
