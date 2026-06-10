@@ -71,5 +71,7 @@ export function decodeTransformationExtra(extraData: string): {
 export function ipfsGatewayUrl(cid: string): string {
   if (!cid) return "";
   if (cid.startsWith("http")) return cid;
-  return `https://ipfs.io/ipfs/${cid}`;
+  const gateway = (import.meta.env.VITE_PINATA_GATEWAY as string | undefined)
+    ?? "https://gateway.pinata.cloud";
+  return `${gateway}/ipfs/${cid}`;
 }

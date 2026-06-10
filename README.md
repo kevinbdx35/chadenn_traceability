@@ -162,6 +162,43 @@ Without it, actors pay their own VTHO (standard mode).
 
 ---
 
+## IPFS Storage (Pinata)
+
+Large files (photos, PDF certificates) are **not stored on-chain** — only the IPFS CID is recorded in `ipfsRef`. The frontend integrates Pinata's free tier for uploading files directly from the browser.
+
+### Setup (free)
+
+1. Create an account at [app.pinata.cloud](https://app.pinata.cloud)
+2. Go to **API Keys → + New Key** — generate a JWT with `pinFileToIPFS` permission
+3. Add to `frontend/.env`:
+
+```env
+VITE_PINATA_JWT=eyJhbGci...
+VITE_PINATA_GATEWAY=https://gateway.pinata.cloud   # optional
+```
+
+### How it works
+
+Each dashboard form has a **file upload button**. When a file is selected:
+1. It is uploaded to Pinata via `POST https://api.pinata.cloud/pinning/pinFileToIPFS`
+2. The returned CID is automatically filled in the form
+3. The CID is stored on-chain in the `ipfsRef` field of the checkpoint
+4. The consumer page renders a clickable link to view the file at `gateway.pinata.cloud/ipfs/{CID}`
+
+If `VITE_PINATA_JWT` is not set, the upload button shows a hint and you can paste a CID manually.
+
+### Free tier limits
+
+| Limit | Value |
+|---|---|
+| Storage | 1 GB |
+| Files | 100 uploads / month |
+| Bandwidth | Unlimited (public gateway) |
+
+Sufficient for a pilot with ~300 lots/year at ~3 MB per lot.
+
+---
+
 ## Prerequisites
 
 - **Node.js** ≥ 18

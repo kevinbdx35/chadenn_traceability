@@ -1,13 +1,17 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useWallet, WalletButton } from "@vechain/dapp-kit-react";
+import { useDevSigner } from "../hooks/useDevSigner";
 import { shortAddress } from "../utils/helpers";
 import { useRoles } from "../hooks/useRoles";
 import { ROLE_LABELS } from "../config";
 
 export default function Navbar() {
-  const { account } = useWallet();
+  const devSigner    = useDevSigner();
+  const { account: dappKitAccount } = useWallet();
+  const account      = devSigner?.account ?? dappKitAccount;
   const { userRole } = useRoles();
   const navigate     = useNavigate();
+  const isDevMode    = !!devSigner;
 
   const dashboardRoute: Record<string, string> = {
     PRODUCER:    "/producer",
@@ -36,13 +40,18 @@ export default function Navbar() {
       </div>
 
       <div className="nav-wallet">
+        {isDevMode && (
+          <span className="dev-badge" title="Mode développement — clé privée locale">
+            DEV
+          </span>
+        )}
         {account && userRole && (
           <span className="role-badge">{ROLE_LABELS[userRole]}</span>
         )}
         {account && (
           <span className="address-chip">{shortAddress(account)}</span>
         )}
-        <WalletButton />
+        {!isDevMode && <WalletButton />}
       </div>
     </nav>
   );

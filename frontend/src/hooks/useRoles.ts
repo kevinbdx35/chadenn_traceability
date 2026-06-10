@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useThor, useWallet } from "@vechain/dapp-kit-react";
 import { ABIContract, Clause, Address } from "@vechain/sdk-core";
 import { ROLE_MANAGER_ADDRESS, ROLES, type RoleName } from "../config";
+import { useDevSigner } from "./useDevSigner";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 import RoleManagerArtifact from "@contracts/RoleManager.sol/RoleManager.json";
@@ -14,8 +15,12 @@ function fn(name: string) {
 }
 
 export function useRoles() {
-  const thor = useThor();
-  const { requestTransaction, account } = useWallet();
+  const thor      = useThor();
+  const devSigner = useDevSigner();
+  const dappKit   = useWallet();
+
+  const account            = devSigner?.account ?? dappKit.account;
+  const requestTransaction = devSigner?.requestTransaction ?? dappKit.requestTransaction;
   const [userRole, setUserRole] = useState<RoleName | null>(null);
   const [loading, setLoading]   = useState(false);
 

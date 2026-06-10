@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useBatchRegistry } from "../hooks/useBatchRegistry";
 import TxStatus from "../components/TxStatus";
+import FileUpload from "../components/FileUpload";
 import { GENESIS } from "../config";
 
 export default function ProducerDashboard() {
@@ -12,11 +13,11 @@ export default function ProducerDashboard() {
     productType: "",
     parcelId:    "",
     harvestDate: "",
-    ipfsRef:     "",
   });
-  const [busy,  setBusy]  = useState(false);
-  const [txid,  setTxid]  = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [ipfsRef, setIpfsRef] = useState("");
+  const [busy,    setBusy]    = useState(false);
+  const [txid,    setTxid]    = useState<string | null>(null);
+  const [error,   setError]   = useState<string | null>(null);
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -24,9 +25,7 @@ export default function ProducerDashboard() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setError(null);
-    setTxid(null);
-    setBusy(true);
+    setError(null); setTxid(null); setBusy(true);
     try {
       const harvestDate = form.harvestDate
         ? Math.floor(new Date(form.harvestDate).getTime() / 1000)
@@ -35,10 +34,11 @@ export default function ProducerDashboard() {
         productType: form.productType,
         parcelId:    form.parcelId,
         harvestDate,
-        ipfsRef:     form.ipfsRef,
+        ipfsRef,
       });
       setTxid(id);
-      setForm({ productType: "", parcelId: "", harvestDate: "", ipfsRef: "" });
+      setForm({ productType: "", parcelId: "", harvestDate: "" });
+      setIpfsRef("");
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -48,9 +48,7 @@ export default function ProducerDashboard() {
 
   if (!isConnected) return (
     <div className="page page-center">
-      <div className="card">
-        <p>Connectez votre wallet VeWorld pour accéder au dashboard producteur.</p>
-      </div>
+      <div className="card"><p>Connectez votre wallet pour accéder au dashboard producteur.</p></div>
     </div>
   );
 
@@ -63,42 +61,35 @@ export default function ProducerDashboard() {
         <form className="form" onSubmit={handleSubmit}>
           <div className="form-group">
             <label>Type de produit *</label>
-            <input
-              name="productType"
-              placeholder="ex : Tomates cerises bio"
-              value={form.productType}
-              onChange={handleChange}
-              required
-            />
+            <input name="productType" placeholder="ex : Tomates cerises bio"
+              value={form.productType} onChange={handleChange} required />
           </div>
 
           <div className="form-group">
             <label>Identifiant de parcelle</label>
-            <input
-              name="parcelId"
-              placeholder="ex : PARCELLE-PROVENCE-42"
-              value={form.parcelId}
-              onChange={handleChange}
-            />
+            <input name="parcelId" placeholder="ex : PARCELLE-PROVENCE-42"
+              value={form.parcelId} onChange={handleChange} />
           </div>
 
           <div className="form-group">
             <label>Date de récolte</label>
-            <input
-              name="harvestDate"
-              type="date"
-              value={form.harvestDate}
-              onChange={handleChange}
-            />
+            <input name="harvestDate" type="date"
+              value={form.harvestDate} onChange={handleChange} />
           </div>
 
           <div className="form-group">
-            <label>Référence IPFS (hash ou CID des certificats)</label>
+            <label>Certificats / Documents (uploadé sur IPFS)</label>
+            <FileUpload
+              onCid={setIpfsRef}
+              label="Certificat bio, photo de récolte…"
+              accept="image/*,application/pdf"
+            />
+            {/* CID manuel en fallback */}
             <input
-              name="ipfsRef"
-              placeholder="ex : QmXyz..."
-              value={form.ipfsRef}
-              onChange={handleChange}
+              style={{ marginTop: ".5rem" }}
+              placeholder="…ou colle un CID IPFS existant"
+              value={ipfsRef}
+              onChange={(e) => setIpfsRef(e.target.value)}
             />
           </div>
 
@@ -113,12 +104,9 @@ export default function ProducerDashboard() {
 
         {txid && (
           <div className="hint-box">
-            <p>Transaction soumise. Attendez la confirmation, puis consultez votre lot :</p>
-            <button
-              className="btn btn-outline btn-sm"
-              onClick={() => navigate("/")}
-            >
-              Voir l'historique
+            <p>Lot créé ! Retrouvez-le via son ID dans la barre de recherche.</p>
+            <button className="btn btn-outline btn-sm" onClick={() => navigate("/")}>
+              Accueil
             </button>
           </div>
         )}

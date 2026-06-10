@@ -2,6 +2,7 @@ import { useThor, useWallet } from "@vechain/dapp-kit-react";
 import { ABIContract, Clause, Address } from "@vechain/sdk-core";
 import type { BatchInfo } from "../types";
 import { BATCH_REGISTRY_ADDRESS } from "../config";
+import { useDevSigner } from "./useDevSigner";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore — résolu par l'alias Vite "@contracts"
 import BatchRegistryArtifact from "@contracts/BatchRegistry.sol/BatchRegistry.json";
@@ -17,8 +18,12 @@ function fn(name: string) {
 }
 
 export function useBatchRegistry() {
-  const thor = useThor();
-  const { requestTransaction, account } = useWallet();
+  const thor      = useThor();
+  const devSigner = useDevSigner();
+  const dappKit   = useWallet();
+
+  const account            = devSigner?.account ?? dappKit.account;
+  const requestTransaction = devSigner?.requestTransaction ?? dappKit.requestTransaction;
 
   function requireWallet() {
     if (!account) throw new Error("Connectez votre wallet VeWorld");

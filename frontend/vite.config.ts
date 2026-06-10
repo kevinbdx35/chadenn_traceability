@@ -16,6 +16,8 @@ export default defineConfig({
   resolve: {
     alias: {
       "@contracts": resolve(__dirname, "../artifacts/contracts"),
+      // Polyfill Node.js 'buffer' pour le signer VeChain dans le navigateur
+      buffer: "buffer/",
     },
   },
 
